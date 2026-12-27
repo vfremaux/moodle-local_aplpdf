@@ -1,9 +1,12 @@
-This plugin provides an enriched version of TCPDF along
+This plugin provides an enriched wrapper of TCPDF (VFTCPDF) along
 with other PDF related tools.
 
-Using this alternative version might sometime collide with
-core lib/tcpdflib.php version. In case it happens, we provide
-a core patch destinated to avoid requirement collisions.
+Since 4.5.0 (2026111300) the plugin NO LONGER ships its own copy of TCPDF.
+The TCPDF library is always the one of Moodle core (lib/tcpdf, loaded through
+lib/pdflib.php), and VFTCPDF is a pure subclass of it. This removes any class
+precedence conflict, and the core patch (__patch) is not needed any more.
+Extra fonts of the plugin are kept in the fonts directory and loaded with
+explicit paths.
 
 __reference directory contains the original moodle files that served
 as reference for patching. They may differ from your installation as
@@ -16,3 +19,8 @@ All APL patches can be managed by our report_patches Report plugin, for long ter
 maintenance of a patched installation.
 
 Official plugin documentation at : https://ma.formation-enligne.com/course/view.php?id=2162
+4.5.0004 - 2026-11-18
+Fix: extra fonts that only ship a regular file (such as firasans) are also registered in bold, italic and bold italic, simulated from the regular file. Bold or italic text in these fonts no longer fails with "TCPDF ERROR: Could not include font definition file".
+
+4.5.0005 - 2026-11-18
+Perf: the extra fonts of local/aplpdf/fonts are no longer all registered by init() but resolved on demand by AddFont() (setFont() or css font-family), and listed in getFontsList() so html content can use them. Each document only loads and embeds the fonts it uses (a one page certificate goes from about 3 s and 2.4 MB to 0.4 s and 300 KB), which avoids gateway timeouts on bulk exports. The unused pdfa fonts no longer raise TCPDF warnings. Missing bold or italic variants are still simulated from the regular file.

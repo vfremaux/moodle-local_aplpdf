@@ -25,13 +25,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version  = 2026060100;   // The (date) version of this plugin.
+$plugin->version  = 2026111300;   // The (date) version of this plugin.
 $plugin->requires = 2022112801;   // Requires this Moodle version.
 $plugin->component = 'local_aplpdf';
-$plugin->release = '4.5.0 (Build 2026060100)';   // Release.
+$plugin->release = '4.5.0 (Build 2026111300)';   // Release.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [403, 405];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0003';
+$plugin->codeincrement = '4.5.0005';
 $plugin->privacy = 'public';
