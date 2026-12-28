@@ -25,6 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $config = get_config('local_aplpdf');
 
 // The core TCPDF library (lib/tcpdf) is always loaded FIRST and is the only TCPDF declaration.
