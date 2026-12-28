@@ -107,8 +107,10 @@
  * @version 6.2.26
  */
 
-// TCPDF configuration
-require_once($CFG->dirroot.'/local/aplpdf//tcpdf/tcpdf.php');
+// The TCPDF library is ALWAYS the one shipped with Moodle core (lib/tcpdf), loaded through lib/pdflib.php,
+// which also defines the K_* configuration constants. This plugin does not ship its own copy of TCPDF
+// any more, so that no class precedence conflict is possible. VFTCPDF is a pure subclass of core TCPDF.
+require_once($CFG->libdir.'/pdflib.php');
 
 /**
  * @class TCPDF
@@ -123,7 +125,6 @@ require_once($CFG->dirroot.'/local/aplpdf//tcpdf/tcpdf.php');
  * @IgnoreAnnotation("pre")
  */
 class VFTCPDF extends TCPDF {
-
     // ADDITIONS
     protected $doc_format = 'A4';
     protected $doc_orientation = 'P';
@@ -151,6 +152,66 @@ class VFTCPDF extends TCPDF {
     }
 
     /**
+     * Fills the list of available fonts with the core fonts and the extra fonts of local/aplpdf/fonts.
+     *
+     * The list is used by TCPDF to accept the font-family names of html content, so that the extra
+     * fonts can be used in writeHTML() without being registered beforehand.
+     */
+    protected function getFontsList() {
+        global $CFG;
+
+        parent::getFontsList();
+        foreach (glob($CFG->dirroot.'/local/aplpdf/fonts/*.php') as $file) {
+            $font = strtolower(basename($file, '.php'));
+            if (!in_array($font, $this->fontlist)) {
+                $this->fontlist[] = $font;
+            }
+        }
+    }
+
+    /**
+     * Resolves the extra fonts of local/aplpdf/fonts on demand.
+     *
+     * When no font file is given (setFont() or a css font-family in writeHTML()), a family shipped by the
+     * plugin is loaded from local/aplpdf/fonts, which takes precedence over lib/tcpdf/fonts. If the requested
+     * bold or italic variant is not shipped (firasans only has a regular file), the variant path does not
+     * exist and TCPDF falls back to the regular file of the same directory, simulating the style.
+     * Only the fonts really used are thus loaded and embedded in the document.
+     *
+     * @param string $family font family name
+     * @param string $style font style (B, I, BI, U, D, O)
+     * @param string $fontfile font definition file
+     * @param mixed $subset font subsetting mode
+     * @return array font data
+     */
+    public function AddFont($family, $style = '', $fontfile = '', $subset = 'default') {
+        global $CFG;
+
+        if (empty($fontfile) && !empty($family)) {
+            // Normalise the family and style the same way TCPDF does.
+            $fam = $family;
+            $st = strtoupper($style ?? '');
+            if (substr($fam, -1) == 'I') {
+                $st .= 'I';
+                $fam = substr($fam, 0, -1);
+            }
+            if (substr($fam, -1) == 'B') {
+                $st .= 'B';
+                $fam = substr($fam, 0, -1);
+            }
+            $fam = strtolower(str_replace(' ', '', $fam));
+
+            $fontdir = $CFG->dirroot.'/local/aplpdf/fonts/';
+            if ($fam !== '' && file_exists($fontdir.$fam.'.php')) {
+                $suffix = ((strpos($st, 'B') !== false) ? 'b' : '').((strpos($st, 'I') !== false) ? 'i' : '');
+                $fontfile = $fontdir.$fam.$suffix.'.php';
+            }
+        }
+
+        return parent::AddFont($family, $style, $fontfile, $subset);
+    }
+
+    /**
      * Add extra inits such as non standard fonts, customobjects
      * @param object $printconfig local confuguration comming from calling plugin.
      */
@@ -165,32 +226,8 @@ class VFTCPDF extends TCPDF {
 
         if (!empty($config->enablelocalpdf)) {
 
-            $fonts = glob($CFG->dirroot.'/local/aplpdf/tcpdf/fonts/*.php');
-            foreach ($fonts as $f) {
-
-                $style = '';
-
-                if (preg_match('/bi.php$/', $f)) {
-                    $style = 'BI';
-                } else if (preg_match('/b.php$/', $f)) {
-                    $style = 'B';
-                } else if (preg_match('/i.php$/', $f)) {
-                    $style = 'I';
-                } else if (preg_match('/bd.php$/', $f)) {
-                    $style = 'B';
-                }
-
-                $fontname = basename($f, '.php');
-                $fontname = preg_replace('/(bd|bi|b|i)$/', '', $fontname);
-
-                if (preg_match('/^uni2cid/', $fontname)) {
-                    continue;
-                }
-
-                if (!empty($f)) {
-                    $this->AddFont($fontname, $style, $f, 'default');
-                }
-            }
+            // Extra fonts of local/aplpdf/fonts are no longer registered here but on demand by AddFont().
+            // Registering all of them made every document load and embed about 40 font families.
 
             $x = $this->basex;
             $y = $this->basey;
@@ -420,14 +457,12 @@ class VFTCPDF extends TCPDF {
                 $this->Image($uploadpath, $this->basex, $this->basey, $obj->w, $obj->h);
             }
 
+            if (is_numeric($obj->h)) {
+                $this->setY($this->basey + $obj->h);
+            } else {
+                $this->setY($this->basey);
+            }
         }
-
-        if (is_numeric($obj->h)) {
-            $this->setY($this->basey + $obj->h) + 10;
-        } else {
-            $this->setY($this->basey) + 10;
-        }
-
     }
 
     // Page footer

@@ -25,21 +25,28 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $config = get_config('local_aplpdf');
+
+// The core TCPDF library (lib/tcpdf) is always loaded FIRST and is the only TCPDF declaration.
+// Core does not guard its own require, so we must never declare TCPDF ourselves.
+require_once($CFG->libdir.'/pdflib.php');
 
 if (!class_exists('local_pdf')) {
 
     if (!class_exists('VFTCPDF')) {
         if (!empty($config->enablelocalpdf)) {
             // debug_trace('Loading vfclassrouter', 0, '', 3);
-            // This overloads TCPDF class by VFTCPDF class wrapper.
+            // This extends the core TCPDF class by the VFTCPDF class wrapper.
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/tcpdf.php');
 
             // this defines local_pdf as available class for all plugins who 
             // knows it may exist.
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/vfclassrouter.php');
         } else {
-            require_once($CFG->dirroot.'/lib/pdflib.php');
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/standardclassrouter.php');
         }
     }

@@ -23,6 +23,10 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License
  */
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $string['configdefaulttemplate'] = 'Default content template';
 $string['configdefaulttemplate_desc'] = 'An html sequence as default document for the current plugin.';
 $string['configdocborderimage'] = 'An image for document border';
