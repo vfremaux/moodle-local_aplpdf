@@ -37,5 +37,5 @@ $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [401, 402];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.1.0006';
+$plugin->codeincrement = '4.1.0007';
 $plugin->privacy = 'public';
