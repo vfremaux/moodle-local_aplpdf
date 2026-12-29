@@ -29,3 +29,7 @@ X.X.0006 - 2026-12-27
 Coding style: the PSR12 operator spacing rules are now disabled at the top of the PHP files, as string concatenations are
 written without spaces. No functional change.
 Coding style: the header docblock of the PHP files is now followed by a single blank line.
+
+X.X.0007 - 2026-12-29
+Fix: tcpdf_print_image() now prints the image of the requested component, file area and item, instead of always the header image of local_shop.
+Coding style: the plugin now passes the Moodle code checker and the PHPDoc checker (docblocks, short arrays, line lengths, file headers). The protected properties doc_format, doc_orientation and image_scale of VFTCPDF are renamed docformat, docorientation and imagescale. The public method names are unchanged.
