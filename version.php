@@ -25,13 +25,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version  = 2026041300;   // The (date) version of this plugin.
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
+$plugin->version  = 2026111300;   // The (date) version of this plugin.
 $plugin->requires = 2022112801;   // Requires this Moodle version.
 $plugin->component = 'local_aplpdf';
-$plugin->release = '5.1.0 (Build 2026041300)';   // Release.
-$plugin->maturity = MATURITY_RC;
+$plugin->release = '5.1.0 (Build 2026111300)';   // Release.
+$plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [500, 503];
 
 // Non moodle attributes.
-$plugin->codeincrement = '5.1.0002';
-$plugin->privacy = 'private';
+$plugin->codeincrement = '5.1.0007';
+$plugin->privacy = 'public';
