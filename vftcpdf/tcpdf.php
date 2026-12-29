@@ -165,7 +165,6 @@ class VFTCPDF extends TCPDF {
         $context = context_system::instance();
 
         if (!empty($config->enablelocalpdf)) {
-
             // Extra fonts of local/aplpdf/fonts are no longer registered here but on demand by AddFont().
             // Registering all of them made every document load and embed about 40 font families.
 
@@ -238,6 +237,7 @@ class VFTCPDF extends TCPDF {
                 $file = array_pop($files);
                 $header->image = $file;
             }
+
             $this->addCustomObject('header', $header);
 
             // This is a default 'innerheader' custom object, if not overriden after init.
@@ -412,7 +412,6 @@ class VFTCPDF extends TCPDF {
      * Prints the page header.
      */
     public function Header() {
-
         $headerimagekey = 'header';
         if ($this->getAliasNumPage() > 1) {
             $headerimagekey = 'innerheader';
@@ -422,7 +421,6 @@ class VFTCPDF extends TCPDF {
         }
 
         if (isset($this->objects[$headerimagekey]->image)) {
-
             $filepathname = $this->objects[$headerimagekey]->image->get_contenthash();
 
             $uploadpath = tcpdf_path_from_hash($filepathname).'/'.$filepathname;
@@ -459,7 +457,6 @@ class VFTCPDF extends TCPDF {
         }
 
         if (isset($this->objects[$footerimagekey]->image)) {
-
             $filepathname = $this->objects[$footerimagekey]->image->get_contenthash();
 
             $uploadpath = tcpdf_path_from_hash($filepathname).'/'.$filepathname;
@@ -532,7 +529,6 @@ class VFTCPDF extends TCPDF {
      * @param int|float $alpha the opacity, from 0 to 1
      */
     public function renderCustomObject($objname, $alpha = 1) {
-
         if (empty($this->objects[$objname]->image)) {
             return;
         }
