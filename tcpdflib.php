@@ -25,25 +25,38 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+
 $config = get_config('local_aplpdf');
 
-if (!class_exists('local_pdf')) {
+// The core TCPDF library (lib/tcpdf) is always loaded FIRST and is the only TCPDF declaration.
+// Core does not guard its own require, so we must never declare TCPDF ourselves.
+require_once($CFG->libdir.'/pdflib.php');
 
+if (!class_exists('local_pdf')) {
     if (!class_exists('VFTCPDF')) {
         if (!empty($config->enablelocalpdf)) {
-            // debug_trace('Loading vfclassrouter', 0, '', 3);
-            // This overloads TCPDF class by VFTCPDF class wrapper.
+            // This extends the core TCPDF class by the VFTCPDF class wrapper.
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/tcpdf.php');
 
-            // this defines local_pdf as available class for all plugins who 
-            // knows it may exist.
+            // This defines local_pdf as available class for all plugins who knows it may exist.
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/vfclassrouter.php');
         } else {
-            require_once($CFG->dirroot.'/lib/pdflib.php');
             require_once($CFG->dirroot.'/local/aplpdf/vftcpdf/standardclassrouter.php');
         }
     }
 
+    /**
+     * Decodes an html color to its RGB components.
+     *
+     * @param string $htmlcolor an html color as #RRGGBB
+     * @param bool $reverse if true, the default color for an empty or invalid input is white instead of black.
+     * @return array the red, green and blue components
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+     */
     function tcpdf_decode_html_color($htmlcolor, $reverse = false) {
         if (preg_match('/#([0-9A-Fa-f][0-9A-Fa-f])([0-9A-Fa-f][0-9A-Fa-f])([0-9A-Fa-f][0-9A-Fa-f])/', $htmlcolor, $matches)) {
             $r = hexdec($matches[1]);
@@ -52,23 +65,31 @@ if (!class_exists('local_pdf')) {
             return [$r, $g, $b];
         }
         if ($reverse) {
-            return [255 - $r,255 - $g,255 - $b];
+            return [255, 255, 255];
         }
-        return [0,0,0];
+        return [0, 0, 0];
     }
 
     /**
-     * Makes physical path accessible for document integration 
+     * Get the relative directory of a stored file in the file pool.
+     *
+     * @param string $contenthash the content hash of the file
+     * @return string
      */
     function tcpdf_get_path_from_hash($contenthash) {
-        global $CFG;
-
         // Detect is local file or not.
         $l1 = $contenthash[0].$contenthash[1];
         $l2 = $contenthash[2].$contenthash[3];
         return "$l1/$l2";
     }
 
+    /**
+     * Adds the standard pdf generation settings to the settings page of a plugin.
+     *
+     * @param admin_settingpage $settings the settings page
+     * @param string $plugin the plugin component name
+     * @param string $defaultdocument the default html template
+     */
     function tcpdf_add_standard_plugin_settings(&$settings, $plugin, $defaultdocument = '') {
         $key = $plugin.'/pdfgeneration';
         $settings->add(new admin_setting_heading($key, get_string('configpdfgeneration', 'local_aplpdf'), ''));
@@ -162,12 +183,12 @@ if (!class_exists('local_pdf')) {
     /**
      * Sends text to output given the following params.
      *
-     * @param stdClass $pdf
+     * @param TCPDF $pdf
      * @param int $x horizontal position
      * @param int $y vertical position
-     * @param char $align L=left, C=center, R=right
+     * @param string $align L=left, C=center, R=right
      * @param string $font any available font in font directory
-     * @param char $style ''=normal, B=bold, I=italic, U=underline
+     * @param string $style ''=normal, B=bold, I=italic, U=underline
      * @param int $size font size in points
      * @param string $text the text to print
      */
@@ -180,12 +201,13 @@ if (!class_exists('local_pdf')) {
     /**
      * Sends text to output given the following params.
      *
-     * @param stdClass $pdf
+     * @param TCPDF $pdf
+     * @param int $w box width
      * @param int $x horizontal position
      * @param int $y vertical position
-     * @param char $align L=left, C=center, R=right
+     * @param string $align L=left, C=center, R=right
      * @param string $font any available font in font directory
-     * @param char $style ''=normal, B=bold, I=italic, U=underline
+     * @param string $style ''=normal, B=bold, I=italic, U=underline
      * @param int $size font size in points
      * @param string $text the text to print
      */
@@ -207,26 +229,26 @@ if (!class_exists('local_pdf')) {
 
         if (@$printconfig->bordercolor > 0) {
             if ($printconfig->bordercolor == 1) {
-                $color = array(0, 0, 0); // Black.
+                $color = [0, 0, 0]; // Black.
             }
             if ($printconfig->bordercolor == 2) {
-                $color = array(153, 102, 51); // Brown.
+                $color = [153, 102, 51]; // Brown.
             }
             if ($printconfig->bordercolor == 3) {
-                $color = array(0, 51, 204); // Blue.
+                $color = [0, 51, 204]; // Blue.
             }
             if ($printconfig->bordercolor == 4) {
-                $color = array(0, 180, 0); // Green.
+                $color = [0, 180, 0]; // Green.
             }
 
-            // create outer line border in selected color
-            $pdf->SetLineStyle(array('width' => 1.5, 'color' => $color));
+            // Create outer line border in selected color.
+            $pdf->SetLineStyle(['width' => 1.5, 'color' => $color]);
             $pdf->Rect(10, 10, 190, 277);
-            // create middle line border in selected color
-            $pdf->SetLineStyle(array('width' => 0.2, 'color' => $color));
+            // Create middle line border in selected color.
+            $pdf->SetLineStyle(['width' => 0.2, 'color' => $color]);
             $pdf->Rect(13, 13, 184, 271);
-            // create inner line border in selected color
-            $pdf->SetLineStyle(array('width' => 1.0, 'color' => $color));
+            // Create inner line border in selected color.
+            $pdf->SetLineStyle(['width' => 1.0, 'color' => $color]);
             $pdf->Rect(16, 16, 178, 265);
         }
     }
@@ -267,51 +289,57 @@ if (!class_exists('local_pdf')) {
     }
 
     /**
-     * Prints border images from the borders folder in PNG or JPG formats.
+     * Prints the first image of a file area, in PNG or JPG formats.
      *
-     * @param stdClass $pdf the pdf document
-     * @param stdClass $type the image type to print
+     * @param TCPDF $pdf the pdf document
+     * @param context $context the context of the file area
+     * @param string $component the component of the file area
+     * @param string $filearea the file area name
+     * @param int $itemid the item id of the file area
      * @param int $x x position
      * @param int $y y position
      * @param int $w the width
      * @param int $h the height
      */
-    function tcpdf_print_image($pdf, $context, $component, $filearea, $itemid = 0,
-            $x = 0, $y = 0, $w = 0, $h = 0) {
-        global $CFG;
-
+    function tcpdf_print_image(
+        $pdf,
+        $context,
+        $component,
+        $filearea,
+        $itemid = 0,
+        $x = 0,
+        $y = 0,
+        $w = 0,
+        $h = 0
+    ) {
         $fs = get_file_storage();
 
-        $files = $fs->get_area_files($context->id, 'local_shop', 'docheader', 0, 'itemid, filepath, filename', false);
+        $files = $fs->get_area_files($context->id, $component, $filearea, $itemid, 'itemid, filepath, filename', false);
         $f = array_pop($files);
-        if ($f) {
-            $filepathname = $f->get_contenthash();
-        } else {
+        if (!$f) {
             return;
         }
 
-        $uploadpath = tcpdf_path_from_hash($filepathname).'/'.$filepathname;
+        $contenthash = $f->get_contenthash();
+        $uploadpath = tcpdf_path_from_hash($contenthash).'/'.$contenthash;
 
-        // Uploaded path will superseed.
         if (file_exists($uploadpath)) {
             $pdf->Image($uploadpath, $x, $y, $w, $h);
-        } else if (file_exists($defaultpath)) {
-            $pdf->Image($path, $x, $y, $w, $h);
         }
     }
 
     /**
      * Utility to print a QRCode in pdf documents pre-choosing QRCode style and options.
-     * @param object $pdf
-     * @param string $code
-     * @param string|moodleurl $targeturl
+     *
+     * @param TCPDF $pdf
+     * @param string $code unused, kept for the existing callers
+     * @param string|moodle_url $targeturl
      * @param int $x
      * @param int $y
      * @return void
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     function tcpdf_print_qrcode($pdf, $code, $targeturl, $x, $y) {
-        global $CFG;
-
         $style = [
             'border' => 2,
             'vpadding' => 'auto',
@@ -319,17 +347,19 @@ if (!class_exists('local_pdf')) {
             'fgcolor' => [0, 0, 0],
             'bgcolor' => [255, 255, 255], // False.
             'module_width' => 1, // Width of a single module in points.
-            'module_height' => 1 // Height of a single module in points.
+            'module_height' => 1, // Height of a single module in points.
         ];
 
         $pdf->write2DBarcode(''.$targeturl, 'QRCODE,H', $x, $y, 35, 35, $style, 'N');
     }
 
     /**
-     * Retrieve path from local shop file hash
+     * Retrieve the directory of a stored file from its content hash.
      *
-     * @param array $contenthash
+     * @param string $contenthash the content hash of the file
+     * @param bool $fullpath if true, only the path relative to the file pool is returned
      * @return string the path
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
     function tcpdf_path_from_hash($contenthash, $fullpath = false) {
         global $CFG;
@@ -342,5 +372,4 @@ if (!class_exists('local_pdf')) {
             return $CFG->dataroot."/filedir/$l1/$l2";
         }
     }
-
 }

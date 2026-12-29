@@ -17,12 +17,17 @@
 /**
  * Privacy Subsystem.
  *
- * @package     local_aplcore
+ * @package     local_aplpdf
  * @author      Valery Fremaux (valery.fremaux@gmail.com)
  * @copyright   2017 Valery Fremaux (activeprolearn.com)
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace local_aplpdf\privacy;
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 /**
  * Null provider class.

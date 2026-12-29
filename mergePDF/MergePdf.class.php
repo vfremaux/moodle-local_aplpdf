@@ -1,5 +1,5 @@
 <?php
-require_once("../tcpdf/tcpdf.php");
+require_once($CFG->libdir."/pdflib.php");
 require_once("../fpdi/fpdi.php");
 
 class MergePdf {

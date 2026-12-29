@@ -1,196 +1,172 @@
 <?php
-//============================================================+
-// File name   : vftcpdf.php
-// Version     : 6.2.26
-// Begin       : 2002-08-03
-// Last Update : 2018-09-14
-// Author      : Nicola Asuni - Tecnick.com LTD - www.tecnick.com - info@tecnick.com
-// License     : GNU-LGPL v3 (http://www.gnu.org/copyleft/lesser.html)
-// -------------------------------------------------------------------
-// Copyright (C) 2002-2018 Nicola Asuni - Tecnick.com LTD
+// This file is part of Moodle - http://moodle.org/
 //
-// This file is part of TCPDF software library.
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
 //
-// TCPDF is free software: you can redistribute it and/or modify it
-// under the terms of the GNU Lesser General Public License as
-// published by the Free Software Foundation, either version 3 of the
-// License, or (at your option) any later version.
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
 //
-// TCPDF is distributed in the hope that it will be useful, but
-// WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU Lesser General Public License for more details.
-//
-// You should have received a copy of the License
-// along with TCPDF. If not, see
-// <http://www.tecnick.com/pagefiles/tcpdf/LICENSE.TXT>.
-//
-// See LICENSE.TXT file for more information.
-// -------------------------------------------------------------------
-//
-// Description :
-//   This is a PHP class for generating PDF documents without requiring external extensions.
-//
-// NOTE:
-//   This class was originally derived in 2002 from the Public
-//   Domain FPDF class by Olivier Plathey (http://www.fpdf.org),
-//   but now is almost entirely rewritten and contains thousands of
-//   new lines of code and hundreds new features.
-//
-// Main features:
-//  * no external libraries are required for the basic functions;
-//  * all standard page formats, custom page formats, custom margins and units of measure;
-//  * UTF-8 Unicode and Right-To-Left languages;
-//  * TrueTypeUnicode, TrueType, Type1 and CID-0 fonts;
-//  * font subsetting;
-//  * methods to publish some XHTML + CSS code, Javascript and Forms;
-//  * images, graphic (geometric figures) and transformation methods;
-//  * supports JPEG, PNG and SVG images natively, all images supported by GD (GD, GD2, GD2PART, GIF, JPEG, PNG, BMP, XBM, XPM) and all images supported via ImagMagick (http://www.imagemagick.org/www/formats.html)
-//  * 1D and 2D barcodes: CODE 39, ANSI MH10.8M-1983, USD-3, 3 of 9, CODE 93, USS-93, Standard 2 of 5, Interleaved 2 of 5, CODE 128 A/B/C, 2 and 5 Digits UPC-Based Extension, EAN 8, EAN 13, UPC-A, UPC-E, MSI, POSTNET, PLANET, RMS4CC (Royal Mail 4-state Customer Code), CBC (Customer Bar Code), KIX (Klant index - Customer index), Intelligent Mail Barcode, Onecode, USPS-B-3200, CODABAR, CODE 11, PHARMACODE, PHARMACODE TWO-TRACKS, Datamatrix, QR-Code, PDF417;
-//  * JPEG and PNG ICC profiles, Grayscale, RGB, CMYK, Spot Colors and Transparencies;
-//  * automatic page header and footer management;
-//  * document encryption up to 256 bit and digital signature certifications;
-//  * transactions to UNDO commands;
-//  * PDF annotations, including links, text and file attachments;
-//  * text rendering modes (fill, stroke and clipping);
-//  * multiple columns mode;
-//  * no-write page regions;
-//  * bookmarks, named destinations and table of content;
-//  * text hyphenation;
-//  * text stretching and spacing (tracking);
-//  * automatic page break, line break and text alignments including justification;
-//  * automatic page numbering and page groups;
-//  * move and delete pages;
-//  * page compression (requires php-zlib extension);
-//  * XOBject Templates;
-//  * Layers and object visibility.
-//  * PDF/A-1b support
-//============================================================+
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * @file
- * This is a PHP class for generating PDF documents without requiring external extensions.<br>
- * TCPDF project (http://www.tcpdf.org) was originally derived in 2002 from the Public Domain FPDF class by Olivier Plathey (http://www.fpdf.org), but now is almost entirely rewritten.<br>
- * <h3>TCPDF main features are:</h3>
- * <ul>
- * <li>no external libraries are required for the basic functions;</li>
- * <li>all standard page formats, custom page formats, custom margins and units of measure;</li>
- * <li>UTF-8 Unicode and Right-To-Left languages;</li>
- * <li>TrueTypeUnicode, TrueType, Type1 and CID-0 fonts;</li>
- * <li>font subsetting;</li>
- * <li>methods to publish some XHTML + CSS code, Javascript and Forms;</li>
- * <li>images, graphic (geometric figures) and transformation methods;
- * <li>supports JPEG, PNG and SVG images natively, all images supported by GD (GD, GD2, GD2PART, GIF, JPEG, PNG, BMP, XBM, XPM) and all images supported via ImagMagick (http://www.imagemagick.org/www/formats.html)</li>
- * <li>1D and 2D barcodes: CODE 39, ANSI MH10.8M-1983, USD-3, 3 of 9, CODE 93, USS-93, Standard 2 of 5, Interleaved 2 of 5, CODE 128 A/B/C, 2 and 5 Digits UPC-Based Extension, EAN 8, EAN 13, UPC-A, UPC-E, MSI, POSTNET, PLANET, RMS4CC (Royal Mail 4-state Customer Code), CBC (Customer Bar Code), KIX (Klant index - Customer index), Intelligent Mail Barcode, Onecode, USPS-B-3200, CODABAR, CODE 11, PHARMACODE, PHARMACODE TWO-TRACKS, Datamatrix, QR-Code, PDF417;</li>
- * <li>JPEG and PNG ICC profiles, Grayscale, RGB, CMYK, Spot Colors and Transparencies;</li>
- * <li>automatic page header and footer management;</li>
- * <li>document encryption up to 256 bit and digital signature certifications;</li>
- * <li>transactions to UNDO commands;</li>
- * <li>PDF annotations, including links, text and file attachments;</li>
- * <li>text rendering modes (fill, stroke and clipping);</li>
- * <li>multiple columns mode;</li>
- * <li>no-write page regions;</li>
- * <li>bookmarks, named destinations and table of content;</li>
- * <li>text hyphenation;</li>
- * <li>text stretching and spacing (tracking);</li>
- * <li>automatic page break, line break and text alignments including justification;</li>
- * <li>automatic page numbering and page groups;</li>
- * <li>move and delete pages;</li>
- * <li>page compression (requires php-zlib extension);</li>
- * <li>XOBject Templates;</li>
- * <li>Layers and object visibility;</li>
- * <li>PDF/A-1b support.</li>
- * </ul>
- * Tools to encode your unicode fonts are on fonts/utils directory.</p>
- * @package com.tecnick.tcpdf
- * @author Nicola Asuni
- * @version 6.2.26
+ * VFTCPDF, a subclass of the TCPDF library with extra fonts and custom printable objects.
+ *
+ * TCPDF (http://www.tcpdf.org) is Copyright (C) 2002-2018 Nicola Asuni - Tecnick.com LTD, and is
+ * distributed under the GNU-LGPL v3 (http://www.gnu.org/copyleft/lesser.html).
+ *
+ * @package     local_aplpdf
+ * @author      Nicola Asuni - Tecnick.com LTD (TCPDF)
+ * @author      Valery Fremaux (valery.fremaux@gmail.com)
+ * @copyright   2015 Valery Fremaux (https://www.activeprolearn.com)
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// TCPDF configuration
-require_once($CFG->dirroot.'/local/aplpdf//tcpdf/tcpdf.php');
+defined('MOODLE_INTERNAL') || die();
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+// Method names follow the TCPDF API they override or extend, and are called by other plugins.
+// phpcs:disable moodle.NamingConventions.ValidFunctionName.LowercaseMethod
+
+/*
+ * The TCPDF library is ALWAYS the one shipped with Moodle core (lib/tcpdf), loaded through lib/pdflib.php,
+ * which also defines the K_* configuration constants. This plugin does not ship its own copy of TCPDF
+ * any more, so that no class precedence conflict is possible. VFTCPDF is a pure subclass of core TCPDF.
+ */
+require_once($CFG->libdir.'/pdflib.php');
 
 /**
- * @class TCPDF
- * PHP class for generating PDF documents without requiring external extensions.
- * TCPDF project (http://www.tcpdf.org) has been originally derived in 2002 from the Public Domain FPDF class by Olivier Plathey (http://www.fpdf.org), but now is almost entirely rewritten.<br>
- * @package com.tecnick.tcpdf
- * @brief PHP class for generating PDF documents without requiring external extensions.
- * @version 6.2.26
- * @author Nicola Asuni - info@tecnick.com
- * @IgnoreAnnotation("protected")
- * @IgnoreAnnotation("public")
- * @IgnoreAnnotation("pre")
+ * Extends the core TCPDF class with extra fonts, and header, footer, watermark, logo and QR code objects.
+ *
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class VFTCPDF extends TCPDF {
+    /** @var string the page format. */
+    protected $docformat = 'A4';
 
-    // ADDITIONS
-    protected $doc_format = 'A4';
-    protected $doc_orientation = 'P';
-    protected $image_scale = 2;
+    /** @var string the page orientation. */
+    protected $docorientation = 'P';
 
-    /**
-     * Drawing start base.
-     */
+    /** @var int the image scale. */
+    protected $imagescale = 2;
+
+    /** @var int|float drawing start base, horizontal position. */
     protected $basex = 10;
+
+    /** @var int|float drawing start base, vertical position. */
     protected $basey = 10;
+
+    /** @var int|float drawing base width. */
     protected $basew = 0;
 
-    /**
-     * An associative array of printable objects parameters.
-     */
+    /** @var array an associative array of printable objects parameters. */
     protected $objects;
 
-    // ADDITIONS
+    /**
+     * Get the page orientation.
+     *
+     * @return string
+     */
     public function getDocOrientation() {
-        return $this->doc_orientation;
+        return $this->docorientation;
     }
 
+    /**
+     * Get the page format.
+     *
+     * @return string
+     */
     public function getDocFormat() {
-        return $this->doc_format;
+        return $this->docformat;
+    }
+
+    /**
+     * Fills the list of available fonts with the core fonts and the extra fonts of local/aplpdf/fonts.
+     *
+     * The list is used by TCPDF to accept the font-family names of html content, so that the extra
+     * fonts can be used in writeHTML() without being registered beforehand.
+     */
+    protected function getFontsList() {
+        global $CFG;
+
+        parent::getFontsList();
+        foreach (glob($CFG->dirroot.'/local/aplpdf/fonts/*.php') as $file) {
+            $font = strtolower(basename($file, '.php'));
+            if (!in_array($font, $this->fontlist)) {
+                $this->fontlist[] = $font;
+            }
+        }
+    }
+
+    /**
+     * Resolves the extra fonts of local/aplpdf/fonts on demand.
+     *
+     * When no font file is given (setFont() or a css font-family in writeHTML()), a family shipped by the
+     * plugin is loaded from local/aplpdf/fonts, which takes precedence over lib/tcpdf/fonts. If the requested
+     * bold or italic variant is not shipped (firasans only has a regular file), the variant path does not
+     * exist and TCPDF falls back to the regular file of the same directory, simulating the style.
+     * Only the fonts really used are thus loaded and embedded in the document.
+     *
+     * @param string $family font family name
+     * @param string $style font style (B, I, BI, U, D, O)
+     * @param string $fontfile font definition file
+     * @param mixed $subset font subsetting mode
+     * @return array font data
+     */
+    public function AddFont($family, $style = '', $fontfile = '', $subset = 'default') {
+        global $CFG;
+
+        if (empty($fontfile) && !empty($family)) {
+            // Normalise the family and style the same way TCPDF does.
+            $fam = $family;
+            $st = strtoupper($style ?? '');
+            if (substr($fam, -1) == 'I') {
+                $st .= 'I';
+                $fam = substr($fam, 0, -1);
+            }
+            if (substr($fam, -1) == 'B') {
+                $st .= 'B';
+                $fam = substr($fam, 0, -1);
+            }
+            $fam = strtolower(str_replace(' ', '', $fam));
+
+            $fontdir = $CFG->dirroot.'/local/aplpdf/fonts/';
+            if ($fam !== '' && file_exists($fontdir.$fam.'.php')) {
+                $suffix = ((strpos($st, 'B') !== false) ? 'b' : '').((strpos($st, 'I') !== false) ? 'i' : '');
+                $fontfile = $fontdir.$fam.$suffix.'.php';
+            }
+        }
+
+        return parent::AddFont($family, $style, $fontfile, $subset);
     }
 
     /**
      * Add extra inits such as non standard fonts, customobjects
-     * @param object $printconfig local confuguration comming from calling plugin.
+     *
+     * @param object $printconfig local configuration coming from calling plugin.
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     public function init($printconfig) {
-        global $CFG;
-
-        $this->setImageScale($this->image_scale);
+        $this->setImageScale($this->imagescale);
 
         $config = get_config('local_aplpdf');
         $fs = get_file_storage();
         $context = context_system::instance();
 
         if (!empty($config->enablelocalpdf)) {
-
-            $fonts = glob($CFG->dirroot.'/local/aplpdf/tcpdf/fonts/*.php');
-            foreach ($fonts as $f) {
-
-                $style = '';
-
-                if (preg_match('/bi.php$/', $f)) {
-                    $style = 'BI';
-                } else if (preg_match('/b.php$/', $f)) {
-                    $style = 'B';
-                } else if (preg_match('/i.php$/', $f)) {
-                    $style = 'I';
-                } else if (preg_match('/bd.php$/', $f)) {
-                    $style = 'B';
-                }
-
-                $fontname = basename($f, '.php');
-                $fontname = preg_replace('/(bd|bi|b|i)$/', '', $fontname);
-
-                if (preg_match('/^uni2cid/', $fontname)) {
-                    continue;
-                }
-
-                if (!empty($f)) {
-                    $this->AddFont($fontname, $style, $f, 'default');
-                }
-            }
+            // Extra fonts of local/aplpdf/fonts are no longer registered here but on demand by AddFont().
+            // Registering all of them made every document load and embed about 40 font families.
 
             $x = $this->basex;
             $y = $this->basey;
@@ -261,6 +237,7 @@ class VFTCPDF extends TCPDF {
                 $file = array_pop($files);
                 $header->image = $file;
             }
+
             $this->addCustomObject('header', $header);
 
             // This is a default 'innerheader' custom object, if not overriden after init.
@@ -278,7 +255,7 @@ class VFTCPDF extends TCPDF {
             $footer = new StdClass();
             $footer->x = $this->basex;
             $footer->y = $this->getPageHeight() - (2 * $this->basey);
-            $footer->w = $this->getPageWidth() - (2 * $this->basey);;
+            $footer->w = $this->getPageWidth() - (2 * $this->basey);
             $footer->h = 0;
 
             if (!empty($printconfig->footerx)) {
@@ -340,7 +317,10 @@ class VFTCPDF extends TCPDF {
     }
 
     /**
-     * Custom override for our header.
+     * Registers a printable object. Headers and footers also setup the page margins.
+     *
+     * @param string $objectname the object name
+     * @param object $data the object position, size and image
      */
     public function addCustomObject($objectname, $data) {
         $this->objects[$objectname] = $data;
@@ -361,18 +341,39 @@ class VFTCPDF extends TCPDF {
         }
     }
 
+    /**
+     * Set the drawing base horizontal position.
+     *
+     * @param int|float $x the horizontal position
+     */
     public function setBaseX($x) {
         $this->basex = $x;
     }
 
+    /**
+     * Set the drawing base vertical position.
+     *
+     * @param int|float $y the vertical position
+     */
     public function setBaseY($y) {
         $this->basey = $y;
     }
 
+    /**
+     * Set the drawing base width.
+     *
+     * @param int|float $w the width
+     */
     public function setBaseW($w) {
         $this->basew = $w;
     }
 
+    /**
+     * Get a registered printable object.
+     *
+     * @param string $objectname the object name
+     * @return object|null the object, or null if not registered
+     */
     public function getCustomObject($objectname) {
         if (array_key_exists($objectname, $this->objects)) {
             return $this->objects[$objectname];
@@ -380,21 +381,37 @@ class VFTCPDF extends TCPDF {
         return null;
     }
 
+    /**
+     * Get the drawing base horizontal position.
+     *
+     * @return int|float
+     */
     public function getBaseX() {
         return $this->basex;
     }
 
+    /**
+     * Get the drawing base vertical position.
+     *
+     * @return int|float
+     */
     public function getBaseY() {
         return $this->basey;
     }
 
+    /**
+     * Get the drawing base width.
+     *
+     * @return int|float
+     */
     public function getBaseW() {
         return $this->basew;
     }
 
-     //Page header
+    /**
+     * Prints the page header.
+     */
     public function Header() {
-
         $headerimagekey = 'header';
         if ($this->getAliasNumPage() > 1) {
             $headerimagekey = 'innerheader';
@@ -404,7 +421,6 @@ class VFTCPDF extends TCPDF {
         }
 
         if (isset($this->objects[$headerimagekey]->image)) {
-
             $filepathname = $this->objects[$headerimagekey]->image->get_contenthash();
 
             $uploadpath = tcpdf_path_from_hash($filepathname).'/'.$filepathname;
@@ -420,17 +436,17 @@ class VFTCPDF extends TCPDF {
                 $this->Image($uploadpath, $this->basex, $this->basey, $obj->w, $obj->h);
             }
 
+            if (is_numeric($obj->h)) {
+                $this->setY($this->basey + $obj->h);
+            } else {
+                $this->setY($this->basey);
+            }
         }
-
-        if (is_numeric($obj->h)) {
-            $this->setY($this->basey + $obj->h) + 10;
-        } else {
-            $this->setY($this->basey) + 10;
-        }
-
     }
 
-    // Page footer
+    /**
+     * Prints the page footer and the watermark.
+     */
     public function Footer() {
         $footerimagekey = 'footer';
         if ($this->getAliasNumPage() > 1) {
@@ -441,7 +457,6 @@ class VFTCPDF extends TCPDF {
         }
 
         if (isset($this->objects[$footerimagekey]->image)) {
-
             $filepathname = $this->objects[$footerimagekey]->image->get_contenthash();
 
             $uploadpath = tcpdf_path_from_hash($filepathname).'/'.$filepathname;
@@ -458,14 +473,14 @@ class VFTCPDF extends TCPDF {
 
             // Uploaded path will superseed.
             if (file_exists($uploadpath)) {
-                // $this->setY( - $this->basex - $obj->h);
                 $this->setY($obj->y);
                 $this->Image($uploadpath, $this->basex, '', $obj->w, $obj->h);
                 $this->setY($obj->y + 10);
             }
             $this->SetFont('helvetica', 'I', 8);
             $this->setX($this->basex + 10);
-            $this->Cell($obj->w, $obj->h - 2, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'B');
+            $pagenum = 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages();
+            $this->Cell($obj->w, $obj->h - 2, $pagenum, 0, false, 'C', 0, '', 0, false, 'T', 'B');
         }
 
         $this->renderWatermark();
@@ -480,7 +495,7 @@ class VFTCPDF extends TCPDF {
             return;
         }
 
-        // Disable page break
+        // Disable page break.
         $pb = $this->getAutoPageBreak();
         $bm = $this->getBreakMargin();
         $this->setAutoPageBreak(false);
@@ -500,12 +515,20 @@ class VFTCPDF extends TCPDF {
         $this->setAutoPageBreak($pb, $bm);
     }
 
+    /**
+     * Renders the logo if has been setup.
+     */
     public function renderLogo() {
         $this->renderCustomObject('logo');
     }
 
+    /**
+     * Renders the image of a registered printable object.
+     *
+     * @param string $objname the object name
+     * @param int|float $alpha the opacity, from 0 to 1
+     */
     public function renderCustomObject($objname, $alpha = 1) {
-
         if (empty($this->objects[$objname]->image)) {
             return;
         }
@@ -523,23 +546,25 @@ class VFTCPDF extends TCPDF {
         $this->Image($uploadpath, $x, $y, $w, $h);
     }
 
-    /** 
+    /**
      * Renders a QRCode object
+     *
+     * @param string|moodle_url $codeurl the content of the QR code
      */
     public function renderQRCode($codeurl) {
         if (empty($this->objects['qrcode'])) {
             return;
         }
 
-        $style = array(
-                'border' => 2,
-                'vpadding' => 'auto',
-                'hpadding' => 'auto',
-                'fgcolor' => array(0, 0, 0),
-                'bgcolor' => array(255, 255, 255), // False.
-                'module_width' => 1, // Width of a single module in points.
-                'module_height' => 1 // Height of a single module in points.
-        );
+        $style = [
+            'border' => 2,
+            'vpadding' => 'auto',
+            'hpadding' => 'auto',
+            'fgcolor' => [0, 0, 0],
+            'bgcolor' => [255, 255, 255], // False.
+            'module_width' => 1, // Width of a single module in points.
+            'module_height' => 1, // Height of a single module in points.
+        ];
 
         $this->SetAlpha(1); // Full opaque.
         $x = $this->objects['qrcode']->x;
