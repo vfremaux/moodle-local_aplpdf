@@ -37,7 +37,6 @@ $config = get_config('local_aplpdf');
 require_once($CFG->libdir.'/pdflib.php');
 
 if (!class_exists('local_pdf')) {
-
     if (!class_exists('VFTCPDF')) {
         if (!empty($config->enablelocalpdf)) {
             // This extends the core TCPDF class by the VFTCPDF class wrapper.
