@@ -8,8 +8,8 @@
     <licenseversion></licenseversion>
   </library>
   <library>
-    <location>tcpdf</location>
-    <name>Tcpdf</name>
+    <location>fonts</location>
+    <name>Extra TCPDF fonts (TCPDF itself is the Moodle core lib/tcpdf)</name>
     <license></license>
     <version></version>
     <licenseversion></licenseversion>
